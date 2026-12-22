@@ -5,7 +5,7 @@ O resultado é uma estimativa: baixo risco não significa site seguro.
 
 ## Instalação (Windows, Python 3.13)
 
-    py -3.13 -m venv .venv
+    py -3.14 -m venv .venv
     .venv\Scripts\activate
     python -m pip install -r requirements.txt
 

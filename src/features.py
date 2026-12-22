@@ -3,13 +3,25 @@
 Usado no treino e no app. Nada aqui acessa a rede.
 """
 import ipaddress
+import math
 import re
+from collections import Counter
 from urllib.parse import urlsplit
 
 import tldextract
 
 # Usa a lista de sufixos que vem no pacote: sem download e sem cache em disco.
 _extrair_dominio = tldextract.TLDExtract(suffix_list_urls=(), cache_dir=None)
+
+# Reconhece plataformas onde qualquer um cria um endereço, ex.: github.io
+_extrair_privado = tldextract.TLDExtract(
+    suffix_list_urls=(), cache_dir=None, include_psl_private_domains=True
+)
+
+PALAVRAS_SUSPEITAS = (
+    "login", "signin", "secure", "verify", "account", "update",
+    "confirm", "bank", "wallet", "support", "pay",
+)
 
 _TEM_ESQUEMA = re.compile(r"^[a-z][a-z0-9+.\-]*://", re.IGNORECASE)
 
@@ -71,9 +83,19 @@ def dominio_registrado(url: str) -> str:
     return f"{ext.domain}.{ext.suffix}" if ext.suffix else host
 
 
+def _entropia(texto: str) -> float:
+    """Quanto maior, mais variados (aleatórios) são os caracteres."""
+    total = len(texto)
+    return -sum(n / total * math.log2(n / total) for n in Counter(texto).values())
+
+
+def host_normalizado(url: str) -> str:
+    """Host validado, sem "www.", para o modelo não aprender o atalho do PhiUSIIL."""
+    return obter_host(url).removeprefix("www.")
+
+
 def extrair_caracteristicas(url: str) -> dict[str, float]:
-    # "www." é removido para o modelo não aprender o atalho do PhiUSIIL
-    host = obter_host(url).removeprefix("www.")
+    host = host_normalizado(url)
     ip = _eh_ip(host)
     ext = None if ip else _extrair_dominio(host)
     subdominios = ext.subdomain.split(".") if ext and ext.subdomain else []
@@ -89,4 +111,8 @@ def extrair_caracteristicas(url: str) -> dict[str, float]:
         "tamanho_sufixo": len(ext.suffix) if ext else 0,
         "eh_ip": int(ip),
         "tem_punycode_ou_unicode": int("xn--" in host or not host.isascii()),
+        "entropia_host": _entropia(host),
+        "maior_rotulo": max(len(r) for r in host.split(".")),
+        "qtd_palavras_suspeitas": sum(p in host for p in PALAVRAS_SUSPEITAS),
+        "hospedagem_compartilhada": int(not ip and _extrair_privado(host).is_private),
     }

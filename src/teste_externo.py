@@ -1,11 +1,4 @@
 """Testa o modelo salvo com dados de fora do PhiUSIIL.
-
-Arquivos esperados (baixados por você, ficam fora do Git):
-  data/raw/tranco.csv     linhas "posição,domínio"
-  data/raw/openphish.txt  uma URL por linha
-
-Nenhum endereço é acessado nem mostrado na tela.
-Rode na pasta principal do projeto: py -m src.teste_externo
 """
 from pathlib import Path
 

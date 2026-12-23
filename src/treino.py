@@ -1,6 +1,4 @@
 """Treina e compara cinco algoritmos.
-
-Rode na pasta principal do projeto: python -m src.treino
 """
 from pathlib import Path
 

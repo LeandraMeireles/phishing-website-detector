@@ -1,7 +1,5 @@
-"""Limpa o PhiUSIIL e salva o resultado em data/processed/.
+# Limpa o PhiUSIIL e salva o resultado em data/processed/
 
-Rode na pasta principal do projeto: py -m src.limpeza
-"""
 from pathlib import Path
 
 import pandas as pd

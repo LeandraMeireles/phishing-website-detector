@@ -1,7 +1,4 @@
-"""Mostra recall e falsos positivos para cada limite, na validação.
-
-Rode na pasta principal do projeto: python -m src.limiar
-"""
+# Mostra recall e falsos positivos para cada limite, na validação.
 import joblib
 
 from src.treino import MODELO, carregar, carregar_tranco, dividir

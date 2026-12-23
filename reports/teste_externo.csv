@@ -2,6 +2,3 @@ grupo,hosts,limite,com_alerta
 tranco (alerta = falso positivo),9578,30,0.19200250574232616
 tranco (alerta = falso positivo),9578,50,0.061912716642305285
 tranco (alerta = falso positivo),9578,70,0.01774900814366256
-openphish (alerta = recall),277,30,0.9530685920577617
-openphish (alerta = recall),277,50,0.9133574007220217
-openphish (alerta = recall),277,70,0.8880866425992779

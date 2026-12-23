@@ -29,14 +29,11 @@ Os dados não são versionados. Coloque os arquivos em `data/raw/`.
 |---|---|---|
 | `PhiUSIIL_Phishing_URL_Dataset.csv` | PhiUSIIL (UCI 967), CC BY 4.0 | Treino, validação e teste |
 | `tranco.csv` | https://tranco-list.eu | Exemplos legítimos no treino, validação e teste externo |
-| `openphish.txt` | https://openphish.com | Só teste externo |
 
 Para baixar o PhiUSIIL pelo script:
 
     py -m pip install ucimlrepo
     py -m src.baixar_dados
-
-Leia os [termos do OpenPhish](https://openphish.com/terms.html) antes de usar. O feed não pode ser redistribuído sem autorização, e o uso é restrito a fins não comerciais, como pesquisa pessoal ou acadêmica.
 
 ## Execução
 
@@ -46,40 +43,35 @@ Na pasta principal do projeto, nesta ordem:
     py -m src.exploracao     # extrai características e gera gráficos
     py -m src.treino         # compara os modelos e salva o escolhido
     py -m src.limiar         # recall e falsos positivos por limite
-    py -m src.teste_externo  # avalia com Tranco e OpenPhish
+    py -m src.teste_externo  # mede falsos positivos no Tranco
     py -m pytest             # testes
 
 ## Resultados
 
-### Teste externo (22/12/2026)
-
-277 hosts do OpenPhish e 9.578 domínios do Tranco, sem hosts presentes no PhiUSIIL. Os domínios do Tranco usados aqui ficaram fora do treino.
-
-| Alerta a partir de | Phishing detectado (OpenPhish) | Alertas no Tranco |
-|---|---|---|
-| 30 | 95,3% | 19,2% |
-| 50 | 91,3% | 6,2% |
-| 70 | 88,8% | 1,8% |
-
 ### Teste no PhiUSIIL (limite 50)
 
-Preencher com a saída de `py -m src.treino`:
+- Recall: 63,9%
+- Falsos positivos: 3,6%
 
-- Modelo escolhido: _a preencher_
-- Recall: _a preencher_
-- Precisão: _a preencher_
-- Falsos positivos: _a preencher_
+### Teste externo no Tranco
+
+Foi usada a mesma amostra aleatória de até 10.000 domínios, com a semente 42. Após excluir hosts presentes no PhiUSIIL, 9.578 domínios foram avaliados. Esse teste mede somente falsos positivos; o Tranco não é uma fonte de exemplos de phishing.
+
+| Alerta a partir de | Alertas no Tranco |
+|---|---|
+| 30 | 19,2% |
+| 50 | 6,2% |
+| 70 | 1,8% |
 
 ### O que aprendemos
 
-Treinando só com o PhiUSIIL, os alertas no Tranco eram de 22,8% no limite 50. Ao incluir domínios do Tranco como exemplos legítimos, caíram para 6,2%, e a detecção no OpenPhish passou de 94,9% para 91,3%.
+A meta de 90% de recall não foi atingida: o recall medido no PhiUSIIL foi 63,9% no limite 50. Não há teste de recall com dados de fora; o teste externo usa apenas o Tranco para medir falsos positivos.
 
 ## Limitações
 
 - Analisa só o host. Um site legítimo invadido, com a página maliciosa no caminho, pode passar.
-- O teste com o OpenPhish usa o feed de um único dia, uma amostra pequena.
-- O teste externo foi consultado mais de uma vez durante o desenvolvimento.
-- Parte do Tranco está no treino, então o teste com ele mede domínios novos, mas do mesmo tipo de lista.
+- Não há teste de recall com dados de fora do PhiUSIIL.
+- O teste no Tranco mede falsos positivos em domínios novos, mas do mesmo tipo de lista; parte do Tranco está no treino.
 - O Tranco mede popularidade e não garante que um domínio seja seguro.
 - Phishing muda com o tempo, e o desempenho tende a cair.
 
@@ -96,4 +88,3 @@ Treinando só com o PhiUSIIL, os alertas no Tranco eram de 22,8% no limite 50. A
 
 - Prasad, A. e Chandra, S. PhiUSIIL Phishing URL Dataset. UCI Machine Learning Repository, 2024. CC BY 4.0.
 - Le Pochat, V. et al. Tranco: A Research-Oriented Top Sites Ranking Hardened Against Manipulation. NDSS, 2019.
-- OpenPhish Community Feed.

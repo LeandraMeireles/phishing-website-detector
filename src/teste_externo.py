@@ -9,7 +9,6 @@ from src.features import URLInvalida, extrair_caracteristicas, host_normalizado
 from src.treino import MODELO, SEMENTE, URLS
 
 TRANCO = Path("data/raw/tranco.csv")
-OPENPHISH = Path("data/raw/openphish.txt")
 RESULTADO = Path("reports/teste_externo.csv")
 AMOSTRA_TRANCO = 10_000
 LIMITES = (30, 50, 70)
@@ -33,28 +32,22 @@ def montar(urls, vistos: set) -> pd.DataFrame:
 
 
 def main() -> None:
-    for arquivo in (TRANCO, OPENPHISH):
-        if not arquivo.exists():
-            raise SystemExit(f"Falta o arquivo {arquivo}")
+    if not TRANCO.exists():
+        raise SystemExit(f"Falta o arquivo {TRANCO}")
 
     salvo = joblib.load(MODELO)
     vistos = set(pd.read_csv(URLS)["url"].map(host_normalizado))
 
     tranco = pd.read_csv(TRANCO, header=None, names=["posicao", "dominio"])
     tranco = tranco.sample(min(AMOSTRA_TRANCO, len(tranco)), random_state=SEMENTE)
-    phishing = OPENPHISH.read_text(encoding="utf-8", errors="replace").split()
 
     linhas = []
-    grupos = (
-        ("tranco (alerta = falso positivo)", list(tranco["dominio"].astype(str))),
-        ("openphish (alerta = recall)", phishing),
-    )
-    for nome, urls in grupos:
-        print(f"\n{nome}")
-        dados = montar(urls, vistos)
-        if dados.empty:
-            print("  nada para avaliar")
-            continue
+    nome = "tranco (alerta = falso positivo)"
+    print(f"\n{nome}")
+    dados = montar(list(tranco["dominio"].astype(str)), vistos)
+    if dados.empty:
+        print("  nada para avaliar")
+    else:
         prob = salvo["modelo"].predict_proba(dados[salvo["colunas"]])[:, 1]
         for limite in LIMITES:
             taxa = (prob >= limite / 100).mean()
